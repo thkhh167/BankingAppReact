@@ -3,8 +3,10 @@ const express = require('express');
 
 const errorHandler = require('./middleware/errorHandler');
 const notFound = require('./middleware/notFound');
+const adminRoutes = require('./routes/adminRoutes');
 const authRoutes = require('./routes/authRoutes');
 const healthRoutes = require('./routes/healthRoutes');
+const transferRoutes = require('./routes/transferRoutes');
 
 const app = express();
 
@@ -14,6 +16,8 @@ app.use(express.json({ limit: '10kb' }));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/transfers', transferRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
