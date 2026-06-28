@@ -25,7 +25,7 @@ const seedAdmin = async () => {
       phone: process.env.ADMIN_PHONE.trim(),
       passwordHash
     },
-    { new: true, runValidators: true, setDefaultsOnInsert: true, upsert: true }
+    { returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true, upsert: true }
   );
 
   console.log(`Administrator account ${admin.id} is ready`);

@@ -18,7 +18,7 @@ const executeTransfer = async ({ sender, recipientId, amount }) => {
       const debitedSender = await User.findOneAndUpdate(
         { _id: sender._id, balance: { $gte: amount } },
         { $inc: { balance: -amount } },
-        { new: true, runValidators: true, session }
+        { returnDocument: 'after', runValidators: true, session }
       );
       if (!debitedSender) throw httpError(400, 'Insufficient balance');
 
