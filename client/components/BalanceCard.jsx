@@ -3,8 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function BalanceCard({ balance }) {
-  const { t } = useLanguage();
-  const formatted = new Intl.NumberFormat('en-US', {
+  const { isRtl, locale, t } = useLanguage();
+  const formatted = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'ILS',
     minimumFractionDigits: 2
@@ -12,8 +12,8 @@ export default function BalanceCard({ balance }) {
 
   return (
     <View style={styles.card} accessibilityLabel={`${t('home.balance')} ${formatted}`}>
-      <Text style={styles.label}>{t('home.balance')}</Text>
-      <Text style={styles.amount}>{formatted}</Text>
+      <Text style={[styles.label, { textAlign: isRtl ? 'right' : 'left' }]}>{t('home.balance')}</Text>
+      <Text style={[styles.amount, { textAlign: isRtl ? 'right' : 'left' }]}>{formatted}</Text>
     </View>
   );
 }

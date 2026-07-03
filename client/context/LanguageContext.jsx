@@ -37,7 +37,10 @@ export function LanguageProvider({ children }) {
   }, []);
 
   const t = useCallback((key, options) => i18n.t(key, options), [language]);
-  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
+  const value = useMemo(
+    () => ({ isRtl: language === 'he', language, locale: language === 'he' ? 'he-IL' : 'en-US', setLanguage, t }),
+    [language, setLanguage, t]
+  );
 
   if (isLoading) return <LoadingScreen label={i18n.t('common.loading')} />;
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

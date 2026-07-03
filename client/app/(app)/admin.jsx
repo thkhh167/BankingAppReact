@@ -9,17 +9,17 @@ import { useLanguage } from '../../context/LanguageContext';
 import { getUsersRequest } from '../../services/adminService';
 
 function UserItem({ user }) {
-  const { t } = useLanguage();
-  const balance = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'ILS' }).format(user.balance);
-  const created = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(user.createdAt));
+  const { isRtl, locale, t } = useLanguage();
+  const balance = new Intl.NumberFormat(locale, { style: 'currency', currency: 'ILS' }).format(user.balance);
+  const created = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(user.createdAt));
   return (
     <View style={styles.card}>
-      <Text style={styles.name}>{user.firstName} {user.lastName}</Text>
-      <Text style={styles.detail}>{t('admin.id')}: {user.id}</Text>
-      <Text style={styles.detail}>{t('admin.email')}: {user.email}</Text>
-      <Text style={styles.detail}>{t('admin.phone')}: {user.phone}</Text>
-      <Text style={styles.detail}>{t('admin.balance')}: {balance}</Text>
-      <Text style={styles.detail}>{t('admin.registered')}: {created}</Text>
+      <Text style={[styles.name, { textAlign: isRtl ? 'right' : 'left' }]}>{user.firstName} {user.lastName}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.id')}: {user.id}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.email')}: {user.email}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.phone')}: {user.phone}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.balance')}: {balance}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.registered')}: {created}</Text>
     </View>
   );
 }

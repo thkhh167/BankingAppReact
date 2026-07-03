@@ -1,8 +1,11 @@
 import { StyleSheet, Text } from 'react-native';
 
+import { useLanguage } from '../context/LanguageContext';
+
 export default function ErrorMessage({ message }) {
+  const { isRtl } = useLanguage();
   if (!message) return null;
-  return <Text accessibilityRole="alert" style={styles.error}>{message}</Text>;
+  return <Text accessibilityRole="alert" style={[styles.error, { textAlign: isRtl ? 'right' : 'left' }]}>{message}</Text>;
 }
 
 const styles = StyleSheet.create({

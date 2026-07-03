@@ -1,16 +1,28 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, View } from 'react-native';
 
 import { AuthProvider } from '../context/AuthContext';
-import { LanguageProvider } from '../context/LanguageContext';
+import { LanguageProvider, useLanguage } from '../context/LanguageContext';
 
-export default function RootLayout() {
+function LocalizedApplication() {
+  const { isRtl } = useLanguage();
   return (
-    <LanguageProvider>
+    <View style={[styles.application, { direction: isRtl ? 'rtl' : 'ltr' }]}>
       <AuthProvider>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false }} />
       </AuthProvider>
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <LanguageProvider>
+      <LocalizedApplication />
     </LanguageProvider>
   );
 }
+
+const styles = StyleSheet.create({ application: { flex: 1 } });
