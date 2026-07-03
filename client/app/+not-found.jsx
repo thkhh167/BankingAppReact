@@ -1,12 +1,15 @@
 import { Link, Stack } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useLanguage } from '../context/LanguageContext';
+
 export default function NotFoundScreen() {
+  const { t } = useLanguage();
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Not found' }} />
-      <Text style={styles.title}>This screen does not exist.</Text>
-      <Link href="/" style={styles.link}>Return to the application</Link>
+      <Stack.Screen options={{ title: t('notFound.title') }} />
+      <Text style={styles.title}>{t('notFound.message')}</Text>
+      <Link href="/" style={styles.link}>{t('notFound.return')}</Link>
     </View>
   );
 }

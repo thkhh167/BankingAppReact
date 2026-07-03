@@ -7,11 +7,13 @@ import AppInput from '../../components/AppInput';
 import ErrorMessage from '../../components/ErrorMessage';
 import TransferItem from '../../components/TransferItem';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { createTransferRequest, getTransfersRequest } from '../../services/transferService';
 
 export default function TransfersScreen() {
   const router = useRouter();
   const { refreshUser, token, user } = useAuth();
+  const { t } = useLanguage();
   const [transfers, setTransfers] = useState([]);
   const [recipientId, setRecipientId] = useState('');
   const [amount, setAmount] = useState('');
@@ -47,7 +49,7 @@ export default function TransfersScreen() {
       setRecipientId('');
       setAmount('');
       await Promise.all([refreshUser(), loadTransfers({ refresh: true })]);
-      Alert.alert('Transfer complete', 'The balance and transfer history have been refreshed.');
+      Alert.alert(t('transfers.successTitle'), t('transfers.successMessage'));
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -59,19 +61,19 @@ export default function TransfersScreen() {
     const normalizedRecipientId = recipientId.trim();
     const normalizedAmount = amount.trim();
     const numericAmount = Number(normalizedAmount);
-    if (!normalizedRecipientId) return setError('Enter the recipient ID.');
-    if (normalizedRecipientId === user.id) return setError('You cannot transfer money to yourself.');
+    if (!normalizedRecipientId) return setError(t('transfers.recipientRequired'));
+    if (normalizedRecipientId === user.id) return setError(t('transfers.self'));
     if (!/^\d+(\.\d{1,2})?$/.test(normalizedAmount) || !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      return setError('Enter an amount greater than zero with up to two decimal places.');
+      return setError(t('transfers.invalidAmount'));
     }
 
     setIsConfirming(true);
     Alert.alert(
-      'Confirm transfer',
-      `Transfer ₪${numericAmount.toFixed(2)} to ID ${normalizedRecipientId}?`,
+      t('transfers.confirmTitle'),
+      t('transfers.confirmMessage', { amount: `₪${numericAmount.toFixed(2)}`, id: normalizedRecipientId }),
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => setIsConfirming(false) },
-        { text: 'Transfer', onPress: () => {
+        { text: t('common.cancel'), style: 'cancel', onPress: () => setIsConfirming(false) },
+        { text: t('transfers.confirm'), onPress: () => {
           setIsConfirming(false);
           executeTransfer(normalizedRecipientId, numericAmount);
         } }
@@ -85,20 +87,20 @@ export default function TransfersScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>Transfers</Text>
-            <Text style={styles.subtitle}>Your incoming and outgoing activity</Text>
+            <Text style={styles.title}>{t('transfers.title')}</Text>
+            <Text style={styles.subtitle}>{t('transfers.subtitle')}</Text>
           </View>
-          <AppButton variant="secondary" onPress={() => router.back()}>Back</AppButton>
+          <AppButton variant="secondary" onPress={() => router.back()}>{t('common.back')}</AppButton>
         </View>
         <ErrorMessage message={error} />
         <View style={styles.form}>
-          <Text style={styles.formTitle}>Make a transfer</Text>
-          <AppInput label="Recipient ID" value={recipientId} onChangeText={setRecipientId} keyboardType="number-pad" />
-          <AppInput label="Amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
-          <AppButton disabled={isConfirming} loading={isSubmitting} onPress={submitTransfer}>Review transfer</AppButton>
+          <Text style={styles.formTitle}>{t('transfers.make')}</Text>
+          <AppInput label={t('transfers.recipientId')} value={recipientId} onChangeText={setRecipientId} keyboardType="number-pad" />
+          <AppInput label={t('transfers.amount')} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
+          <AppButton disabled={isConfirming} loading={isSubmitting} onPress={submitTransfer}>{t('transfers.review')}</AppButton>
         </View>
-        <Text style={styles.historyTitle}>History</Text>
-        {error ? <AppButton variant="secondary" onPress={() => loadTransfers()}>Try again</AppButton> : null}
+        <Text style={styles.historyTitle}>{t('transfers.history')}</Text>
+        {error ? <AppButton variant="secondary" onPress={() => loadTransfers()}>{t('common.tryAgain')}</AppButton> : null}
         {isLoading ? (
           <View style={styles.center}><ActivityIndicator size="large" color="#155EEF" /></View>
         ) : (
@@ -107,7 +109,7 @@ export default function TransfersScreen() {
             keyExtractor={(item) => item._id}
             renderItem={({ item }) => <TransferItem transfer={item} />}
             contentContainerStyle={transfers.length ? styles.list : styles.emptyContainer}
-            ListEmptyComponent={<Text style={styles.empty}>No transfers yet.</Text>}
+            ListEmptyComponent={<Text style={styles.empty}>{t('transfers.empty')}</Text>}
             refreshing={isRefreshing}
             onRefresh={() => loadTransfers({ refresh: true })}
           />

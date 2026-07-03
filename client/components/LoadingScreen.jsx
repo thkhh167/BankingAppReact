@@ -1,8 +1,8 @@
 import { ActivityIndicator, SafeAreaView, StyleSheet } from 'react-native';
 
-export default function LoadingScreen() {
+export default function LoadingScreen({ label = 'Loading' }) {
   return (
-    <SafeAreaView style={styles.container} accessibilityLabel="Loading">
+    <SafeAreaView style={styles.container} accessibilityLabel={label}>
       <ActivityIndicator size="large" color="#155EEF" />
     </SafeAreaView>
   );
