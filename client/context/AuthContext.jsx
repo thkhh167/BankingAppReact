@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import * as Speech from 'expo-speech';
 
 import LoadingScreen from '../components/LoadingScreen';
 import { ApiError, setUnauthorizedHandler } from '../services/api';
@@ -16,6 +17,7 @@ export function AuthProvider({ children }) {
   const [sessionError, setSessionError] = useState(null);
 
   const logout = useCallback(async () => {
+    await Speech.stop();
     setToken(null);
     setUser(null);
     setSessionError(null);

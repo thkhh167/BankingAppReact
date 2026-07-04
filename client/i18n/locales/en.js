@@ -10,8 +10,9 @@ export default {
   },
   home: {
     greeting: 'Hello, %{name}', logout: 'Log out', balance: 'Current balance', transfers: 'Transfers', refresh: 'Refresh account',
-    users: 'Registered users', languageSpeech: 'Language and speech', languageSpeechHint: 'Choose the interface language. Spoken balance is added next.',
-    english: 'English', hebrew: 'עברית'
+    users: 'Registered users', languageSpeech: 'Language and speech', languageSpeechHint: 'Choose the interface language or listen to your account summary.',
+    english: 'English', hebrew: 'עברית', speak: 'Speak greeting and balance', speechError: 'Speech is unavailable on this device.',
+    spoken: 'Hello %{name}. Your current balance is %{balance}.'
   },
   transfers: {
     title: 'Transfers', subtitle: 'Your incoming and outgoing activity', make: 'Make a transfer', recipientId: 'Recipient ID', amount: 'Amount',

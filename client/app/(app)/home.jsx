@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import * as Speech from 'expo-speech';
+import { useEffect, useState } from 'react';
 import { RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import AppButton from '../../components/AppButton';
@@ -11,8 +12,9 @@ import { useLanguage } from '../../context/LanguageContext';
 export default function HomeScreen() {
   const router = useRouter();
   const { logout, refreshUser, user } = useAuth();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, locale, setLanguage, t } = useLanguage();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [error, setError] = useState('');
 
   const refresh = async () => {
@@ -24,6 +26,31 @@ export default function HomeScreen() {
       setError(requestError.message);
     } finally {
       setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => () => {
+    Speech.stop();
+  }, [language]);
+
+  const speakAccount = async () => {
+    setError('');
+    try {
+      await Speech.stop();
+      const balance = new Intl.NumberFormat(locale, { style: 'currency', currency: 'ILS' }).format(user.balance);
+      setIsSpeaking(true);
+      Speech.speak(t('home.spoken', { name: user.firstName, balance }), {
+        language: language === 'he' ? 'he-IL' : 'en-US',
+        onDone: () => setIsSpeaking(false),
+        onStopped: () => setIsSpeaking(false),
+        onError: () => {
+          setIsSpeaking(false);
+          setError(t('home.speechError'));
+        }
+      });
+    } catch {
+      setIsSpeaking(false);
+      setError(t('home.speechError'));
     }
   };
 
@@ -52,6 +79,7 @@ export default function HomeScreen() {
         <View style={styles.upcoming}>
           <Text style={styles.upcomingTitle}>{t('home.languageSpeech')}</Text>
           <Text style={styles.upcomingText}>{t('home.languageSpeechHint')}</Text>
+          <AppButton accessibilityLabel={t('home.speak')} loading={isSpeaking} onPress={speakAccount}>{t('home.speak')}</AppButton>
           <View style={styles.languageActions}>
             <AppButton disabled={language === 'en'} variant="secondary" onPress={() => setLanguage('en')}>{t('home.english')}</AppButton>
             <AppButton disabled={language === 'he'} variant="secondary" onPress={() => setLanguage('he')}>{t('home.hebrew')}</AppButton>

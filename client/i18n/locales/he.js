@@ -10,8 +10,9 @@ export default {
   },
   home: {
     greeting: 'שלום, %{name}', logout: 'התנתקות', balance: 'יתרה נוכחית', transfers: 'העברות', refresh: 'רענון החשבון',
-    users: 'משתמשים רשומים', languageSpeech: 'שפה והקראה', languageSpeechHint: 'בחרו את שפת הממשק. הקראת היתרה תתווסף בשלב הבא.',
-    english: 'English', hebrew: 'עברית'
+    users: 'משתמשים רשומים', languageSpeech: 'שפה והקראה', languageSpeechHint: 'בחרו את שפת הממשק או האזינו לסיכום החשבון.',
+    english: 'English', hebrew: 'עברית', speak: 'הקראת ברכה ויתרה', speechError: 'ההקראה אינה זמינה במכשיר זה.',
+    spoken: 'שלום %{name}. היתרה הנוכחית שלך היא %{balance}.'
   },
   transfers: {
     title: 'העברות', subtitle: 'פעילות נכנסת ויוצאת', make: 'ביצוע העברה', recipientId: 'תעודת זהות של הנמען', amount: 'סכום',
