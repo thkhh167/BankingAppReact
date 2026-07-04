@@ -1,17 +1,20 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useLanguage } from '../context/LanguageContext';
+
 export default function AppInput({ label, error, ...props }) {
+  const { isRtl } = useLanguage();
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { textAlign: isRtl ? 'right' : 'left' }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         autoCapitalize="none"
         placeholderTextColor="#667085"
-        style={[styles.input, error && styles.inputError]}
+        style={[styles.input, { textAlign: isRtl ? 'right' : 'left' }, error && styles.inputError]}
         {...props}
       />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={[styles.error, { textAlign: isRtl ? 'right' : 'left' }]}>{error}</Text> : null}
     </View>
   );
 }

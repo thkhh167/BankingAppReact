@@ -6,9 +6,11 @@ import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
 import ErrorMessage from '../../components/ErrorMessage';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const { t } = useLanguage();
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,7 +19,7 @@ export default function LoginScreen() {
   const submit = async () => {
     const normalizedId = id.trim();
     if (!normalizedId || !password) {
-      setError('Enter your ID and password.');
+      setError(t('auth.enterCredentials'));
       return;
     }
     setIsSubmitting(true);
@@ -35,13 +37,13 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
         <View style={styles.card}>
-          <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>Sign in to your bank account</Text>
+          <Text style={styles.title}>{t('auth.welcome')}</Text>
+          <Text style={styles.subtitle}>{t('auth.signInSubtitle')}</Text>
           <ErrorMessage message={error} />
-          <AppInput label="ID number" value={id} onChangeText={setId} keyboardType="number-pad" returnKeyType="next" />
-          <AppInput label="Password" value={password} onChangeText={setPassword} secureTextEntry returnKeyType="done" onSubmitEditing={submit} />
-          <AppButton accessibilityLabel="Sign in" loading={isSubmitting} onPress={submit}>Sign in</AppButton>
-          <Text style={styles.footer}>No account? <Link href="/register" style={styles.link}>Register</Link></Text>
+          <AppInput label={t('auth.id')} value={id} onChangeText={setId} keyboardType="number-pad" returnKeyType="next" />
+          <AppInput label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry returnKeyType="done" onSubmitEditing={submit} />
+          <AppButton accessibilityLabel={t('auth.signIn')} loading={isSubmitting} onPress={submit}>{t('auth.signIn')}</AppButton>
+          <Text style={styles.footer}>{t('auth.noAccount')} <Link href="/register" style={styles.link}>{t('auth.register')}</Link></Text>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

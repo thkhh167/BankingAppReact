@@ -5,19 +5,21 @@ import { ActivityIndicator, FlatList, SafeAreaView, StyleSheet, Text, View } fro
 import AppButton from '../../components/AppButton';
 import ErrorMessage from '../../components/ErrorMessage';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { getUsersRequest } from '../../services/adminService';
 
 function UserItem({ user }) {
-  const balance = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'ILS' }).format(user.balance);
-  const created = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(user.createdAt));
+  const { isRtl, locale, t } = useLanguage();
+  const balance = new Intl.NumberFormat(locale, { style: 'currency', currency: 'ILS' }).format(user.balance);
+  const created = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(user.createdAt));
   return (
     <View style={styles.card}>
-      <Text style={styles.name}>{user.firstName} {user.lastName}</Text>
-      <Text style={styles.detail}>ID: {user.id}</Text>
-      <Text style={styles.detail}>Email: {user.email}</Text>
-      <Text style={styles.detail}>Phone: {user.phone}</Text>
-      <Text style={styles.detail}>Balance: {balance}</Text>
-      <Text style={styles.detail}>Registered: {created}</Text>
+      <Text style={[styles.name, { textAlign: isRtl ? 'right' : 'left' }]}>{user.firstName} {user.lastName}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.id')}: {user.id}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.email')}: {user.email}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.phone')}: {user.phone}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.balance')}: {balance}</Text>
+      <Text style={[styles.detail, { textAlign: isRtl ? 'right' : 'left' }]}>{t('admin.registered')}: {created}</Text>
     </View>
   );
 }
@@ -25,6 +27,7 @@ function UserItem({ user }) {
 export default function AdminScreen() {
   const router = useRouter();
   const { token, user } = useAuth();
+  const { t } = useLanguage();
   const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -53,13 +56,13 @@ export default function AdminScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>Registered users</Text>
-            <Text style={styles.subtitle}>Non-sensitive account information</Text>
+            <Text style={styles.title}>{t('admin.title')}</Text>
+            <Text style={styles.subtitle}>{t('admin.subtitle')}</Text>
           </View>
-          <AppButton variant="secondary" onPress={() => router.back()}>Back</AppButton>
+          <AppButton variant="secondary" onPress={() => router.back()}>{t('common.back')}</AppButton>
         </View>
         <ErrorMessage message={error} />
-        {error ? <AppButton variant="secondary" onPress={loadUsers}>Try again</AppButton> : null}
+        {error ? <AppButton variant="secondary" onPress={loadUsers}>{t('common.tryAgain')}</AppButton> : null}
         {isLoading ? (
           <View style={styles.center}><ActivityIndicator size="large" color="#155EEF" /></View>
         ) : (
@@ -68,7 +71,7 @@ export default function AdminScreen() {
             keyExtractor={(item) => item._id}
             renderItem={({ item }) => <UserItem user={item} />}
             contentContainerStyle={users.length ? styles.list : styles.emptyContainer}
-            ListEmptyComponent={<Text style={styles.empty}>No registered users.</Text>}
+            ListEmptyComponent={<Text style={styles.empty}>{t('admin.empty')}</Text>}
           />
         )}
       </View>

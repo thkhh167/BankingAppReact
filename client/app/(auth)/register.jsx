@@ -6,11 +6,13 @@ import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
 import ErrorMessage from '../../components/ErrorMessage';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 const initialForm = { firstName: '', lastName: '', id: '', email: '', phone: '', password: '' };
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const { t } = useLanguage();
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,15 +21,15 @@ export default function RegisterScreen() {
   const submit = async () => {
     const payload = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, key === 'password' ? value : value.trim()]));
     if (Object.values(payload).some((value) => !value)) {
-      setError('Complete every field.');
+      setError(t('auth.completeAll'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-      setError('Enter a valid email address.');
+      setError(t('auth.validEmail'));
       return;
     }
     if (payload.password.length < 8) {
-      setError('Password must contain at least 8 characters.');
+      setError(t('auth.passwordLength'));
       return;
     }
     setIsSubmitting(true);
@@ -46,17 +48,17 @@ export default function RegisterScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
-            <Text style={styles.title}>Create account</Text>
-            <Text style={styles.subtitle}>New accounts begin with a balance of 1,000.</Text>
+            <Text style={styles.title}>{t('auth.create')}</Text>
+            <Text style={styles.subtitle}>{t('auth.createSubtitle')}</Text>
             <ErrorMessage message={error} />
-            <AppInput label="First name" value={form.firstName} onChangeText={update('firstName')} autoCapitalize="words" />
-            <AppInput label="Last name" value={form.lastName} onChangeText={update('lastName')} autoCapitalize="words" />
-            <AppInput label="ID number" value={form.id} onChangeText={update('id')} keyboardType="number-pad" />
-            <AppInput label="Email" value={form.email} onChangeText={update('email')} keyboardType="email-address" />
-            <AppInput label="Phone" value={form.phone} onChangeText={update('phone')} keyboardType="phone-pad" />
-            <AppInput label="Password" value={form.password} onChangeText={update('password')} secureTextEntry />
-            <AppButton accessibilityLabel="Create account" loading={isSubmitting} onPress={submit}>Create account</AppButton>
-            <Text style={styles.footer}>Already registered? <Link href="/login" style={styles.link}>Sign in</Link></Text>
+            <AppInput label={t('auth.firstName')} value={form.firstName} onChangeText={update('firstName')} autoCapitalize="words" />
+            <AppInput label={t('auth.lastName')} value={form.lastName} onChangeText={update('lastName')} autoCapitalize="words" />
+            <AppInput label={t('auth.id')} value={form.id} onChangeText={update('id')} keyboardType="number-pad" />
+            <AppInput label={t('auth.email')} value={form.email} onChangeText={update('email')} keyboardType="email-address" />
+            <AppInput label={t('auth.phone')} value={form.phone} onChangeText={update('phone')} keyboardType="phone-pad" />
+            <AppInput label={t('auth.password')} value={form.password} onChangeText={update('password')} secureTextEntry />
+            <AppButton accessibilityLabel={t('auth.create')} loading={isSubmitting} onPress={submit}>{t('auth.create')}</AppButton>
+            <Text style={styles.footer}>{t('auth.alreadyRegistered')} <Link href="/login" style={styles.link}>{t('auth.signIn')}</Link></Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

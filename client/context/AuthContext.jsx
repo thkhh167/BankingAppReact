@@ -1,19 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import * as Speech from 'expo-speech';
 
 import LoadingScreen from '../components/LoadingScreen';
 import { ApiError, setUnauthorizedHandler } from '../services/api';
 import { getCurrentUserRequest, loginRequest, registerRequest } from '../services/authService';
 import { clearStoredToken, getStoredToken, storeToken } from '../storage/secureSession';
+import { useLanguage } from './LanguageContext';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const { t } = useLanguage();
   const [token, setToken] = useState(null);
   const [user, setUser] = useState(null);
   const [isInitializing, setIsInitializing] = useState(true);
   const [sessionError, setSessionError] = useState(null);
 
   const logout = useCallback(async () => {
+    await Speech.stop();
     setToken(null);
     setUser(null);
     setSessionError(null);
@@ -90,7 +94,7 @@ export function AuthProvider({ children }) {
     [login, logout, refreshUser, register, sessionError, token, user]
   );
 
-  if (isInitializing) return <LoadingScreen />;
+  if (isInitializing) return <LoadingScreen label={t('common.loading')} />;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
