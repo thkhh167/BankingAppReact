@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function LoginScreen() {
-  const { login } = useAuth();
+  const { login, sessionError } = useAuth();
   const { t } = useLanguage();
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
@@ -39,7 +39,7 @@ export default function LoginScreen() {
         <View style={styles.card}>
           <Text style={styles.title}>{t('auth.welcome')}</Text>
           <Text style={styles.subtitle}>{t('auth.signInSubtitle')}</Text>
-          <ErrorMessage message={error} />
+          <ErrorMessage message={error || sessionError} />
           <AppInput label={t('auth.id')} value={id} onChangeText={setId} keyboardType="number-pad" returnKeyType="next" />
           <AppInput label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry returnKeyType="done" onSubmitEditing={submit} />
           <AppButton accessibilityLabel={t('auth.signIn')} loading={isSubmitting} onPress={submit}>{t('auth.signIn')}</AppButton>
