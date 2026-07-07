@@ -1,5 +1,11 @@
 export default {
-  common: { back: 'חזרה', tryAgain: 'נסו שוב', loading: 'טוען', cancel: 'ביטול' },
+  common: {
+    back: 'חזרה', tryAgain: 'נסו שוב', loading: 'טוען', cancel: 'ביטול',
+    networkError: 'לא ניתן להתחבר לשרת. בדקו את הרשת ואת כתובת ה־API.',
+    unauthorized: 'ההתחברות אינה תקינה או שפג תוקפה. התחברו מחדש.',
+    forbidden: 'אין לכם הרשאה לבצע פעולה זו.', notFound: 'המידע המבוקש לא נמצא.',
+    conflict: 'פרטי החשבון האלה כבר נמצאים בשימוש.', requestFailed: 'לא ניתן להשלים את הבקשה. נסו שוב.'
+  },
   notFound: { title: 'העמוד לא נמצא', message: 'המסך הזה אינו קיים.', return: 'חזרה לאפליקציה' },
   auth: {
     welcome: 'ברוכים השבים', signInSubtitle: 'התחברו לחשבון הבנק', id: 'מספר תעודת זהות', password: 'סיסמה',

@@ -1,5 +1,12 @@
 export default {
-  common: { back: 'Back', tryAgain: 'Try again', loading: 'Loading', cancel: 'Cancel' },
+  common: {
+    back: 'Back', tryAgain: 'Try again', loading: 'Loading', cancel: 'Cancel',
+    networkError: 'Unable to reach the server. Check your network and API URL.',
+    unauthorized: 'Your session is invalid or has expired. Please sign in again.',
+    forbidden: 'You do not have permission to perform this action.',
+    notFound: 'The requested information was not found.', conflict: 'That account information is already in use.',
+    requestFailed: 'The request could not be completed. Please try again.'
+  },
   notFound: { title: 'Not found', message: 'This screen does not exist.', return: 'Return to the application' },
   auth: {
     welcome: 'Welcome back', signInSubtitle: 'Sign in to your bank account', id: 'ID number', password: 'Password',

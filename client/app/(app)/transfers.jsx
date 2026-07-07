@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
@@ -9,6 +10,7 @@ import TransferItem from '../../components/TransferItem';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { createTransferRequest, getTransfersRequest } from '../../services/transferService';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 export default function TransfersScreen() {
   const router = useRouter();
@@ -22,15 +24,18 @@ export default function TransfersScreen() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [canRetry, setCanRetry] = useState(false);
 
   const loadTransfers = useCallback(async ({ refresh = false } = {}) => {
     refresh ? setIsRefreshing(true) : setIsLoading(true);
     setError('');
+    setCanRetry(false);
     try {
       const response = await getTransfersRequest(token);
       setTransfers(response.transfers);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError);
+      setCanRetry(true);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -44,6 +49,7 @@ export default function TransfersScreen() {
   const executeTransfer = async (normalizedRecipientId, numericAmount) => {
     setIsSubmitting(true);
     setError('');
+    setCanRetry(false);
     try {
       await createTransferRequest(token, { recipientId: normalizedRecipientId, amount: numericAmount });
       setRecipientId('');
@@ -51,7 +57,7 @@ export default function TransfersScreen() {
       await Promise.all([refreshUser(), loadTransfers({ refresh: true })]);
       Alert.alert(t('transfers.successTitle'), t('transfers.successMessage'));
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError);
     } finally {
       setIsSubmitting(false);
     }
@@ -61,6 +67,7 @@ export default function TransfersScreen() {
     const normalizedRecipientId = recipientId.trim();
     const normalizedAmount = amount.trim();
     const numericAmount = Number(normalizedAmount);
+    setCanRetry(false);
     if (!normalizedRecipientId) return setError(t('transfers.recipientRequired'));
     if (normalizedRecipientId === user.id) return setError(t('transfers.self'));
     if (!/^\d+(\.\d{1,2})?$/.test(normalizedAmount) || !Number.isFinite(numericAmount) || numericAmount <= 0) {
@@ -84,7 +91,7 @@ export default function TransfersScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>{t('transfers.title')}</Text>
@@ -92,7 +99,7 @@ export default function TransfersScreen() {
           </View>
           <AppButton variant="secondary" onPress={() => router.back()}>{t('common.back')}</AppButton>
         </View>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={getErrorMessage(error, t)} />
         <View style={styles.form}>
           <Text style={styles.formTitle}>{t('transfers.make')}</Text>
           <AppInput label={t('transfers.recipientId')} value={recipientId} onChangeText={setRecipientId} keyboardType="number-pad" />
@@ -100,7 +107,7 @@ export default function TransfersScreen() {
           <AppButton disabled={isConfirming} loading={isSubmitting} onPress={submitTransfer}>{t('transfers.review')}</AppButton>
         </View>
         <Text style={styles.historyTitle}>{t('transfers.history')}</Text>
-        {error ? <AppButton variant="secondary" onPress={() => loadTransfers()}>{t('common.tryAgain')}</AppButton> : null}
+        {canRetry ? <AppButton variant="secondary" onPress={() => loadTransfers()}>{t('common.tryAgain')}</AppButton> : null}
         {isLoading ? (
           <View style={styles.center}><ActivityIndicator size="large" color="#155EEF" /></View>
         ) : (
@@ -114,7 +121,7 @@ export default function TransfersScreen() {
             onRefresh={() => loadTransfers({ refresh: true })}
           />
         )}
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

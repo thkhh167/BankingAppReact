@@ -1,4 +1,5 @@
-import { ActivityIndicator, SafeAreaView, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function LoadingScreen({ label = 'Loading' }) {
   return (

@@ -1,12 +1,14 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
 import ErrorMessage from '../../components/ErrorMessage';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 export default function LoginScreen() {
   const { login, sessionError } = useAuth();
@@ -27,7 +29,7 @@ export default function LoginScreen() {
     try {
       await login({ id: normalizedId, password });
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError);
     } finally {
       setIsSubmitting(false);
     }
@@ -39,7 +41,7 @@ export default function LoginScreen() {
         <View style={styles.card}>
           <Text style={styles.title}>{t('auth.welcome')}</Text>
           <Text style={styles.subtitle}>{t('auth.signInSubtitle')}</Text>
-          <ErrorMessage message={error || sessionError} />
+          <ErrorMessage message={getErrorMessage(error || sessionError, t)} />
           <AppInput label={t('auth.id')} value={id} onChangeText={setId} keyboardType="number-pad" returnKeyType="next" />
           <AppInput label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry returnKeyType="done" onSubmitEditing={submit} />
           <AppButton accessibilityLabel={t('auth.signIn')} loading={isSubmitting} onPress={submit}>{t('auth.signIn')}</AppButton>

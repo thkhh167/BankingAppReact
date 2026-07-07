@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
         }
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) await clearStoredToken();
-        if (active) setSessionError(error.message);
+        if (active) setSessionError(error);
       } finally {
         if (active) setIsInitializing(false);
       }

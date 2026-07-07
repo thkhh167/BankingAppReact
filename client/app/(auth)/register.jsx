@@ -1,12 +1,14 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
 import ErrorMessage from '../../components/ErrorMessage';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 const initialForm = { firstName: '', lastName: '', id: '', email: '', phone: '', password: '' };
 
@@ -37,7 +39,7 @@ export default function RegisterScreen() {
     try {
       await register(payload);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError);
     } finally {
       setIsSubmitting(false);
     }
@@ -50,7 +52,7 @@ export default function RegisterScreen() {
           <View style={styles.card}>
             <Text style={styles.title}>{t('auth.create')}</Text>
             <Text style={styles.subtitle}>{t('auth.createSubtitle')}</Text>
-            <ErrorMessage message={error} />
+            <ErrorMessage message={getErrorMessage(error, t)} />
             <AppInput label={t('auth.firstName')} value={form.firstName} onChangeText={update('firstName')} autoCapitalize="words" />
             <AppInput label={t('auth.lastName')} value={form.lastName} onChangeText={update('lastName')} autoCapitalize="words" />
             <AppInput label={t('auth.id')} value={form.id} onChangeText={update('id')} keyboardType="number-pad" />
