@@ -3,7 +3,6 @@ require('dotenv').config();
 const app = require('./src/app');
 const connectDatabase = require('./src/config/database');
 const PORT = process.env.PORT || 5000;
-// 0.0.0.0 makes the API reachable from Expo Go over the local network.
 const HOST = process.env.HOST || '0.0.0.0';
 
 const startServer = async () => {
