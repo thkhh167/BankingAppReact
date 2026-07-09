@@ -1,12 +1,14 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppButton from '../../components/AppButton';
 import ErrorMessage from '../../components/ErrorMessage';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getUsersRequest } from '../../services/adminService';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 function UserItem({ user }) {
   const { isRtl, locale, t } = useLanguage();
@@ -39,7 +41,7 @@ export default function AdminScreen() {
       const response = await getUsersRequest(token);
       setUsers(response.users);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError);
     } finally {
       setIsLoading(false);
     }
@@ -61,7 +63,7 @@ export default function AdminScreen() {
           </View>
           <AppButton variant="secondary" onPress={() => router.back()}>{t('common.back')}</AppButton>
         </View>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={getErrorMessage(error, t)} />
         {error ? <AppButton variant="secondary" onPress={loadUsers}>{t('common.tryAgain')}</AppButton> : null}
         {isLoading ? (
           <View style={styles.center}><ActivityIndicator size="large" color="#155EEF" /></View>

@@ -1,5 +1,5 @@
 const DEFAULT_TIMEOUT_MS = 10000;
-const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
+const API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/$/, '');
 
 let unauthorizedHandler;
 
@@ -18,7 +18,7 @@ export const setUnauthorizedHandler = (handler) => {
 
 export const apiRequest = async (path, { body, token, timeout = DEFAULT_TIMEOUT_MS, ...options } = {}) => {
   if (!API_URL) {
-    throw new ApiError('EXPO_PUBLIC_API_URL is not configured');
+    throw new ApiError('EXPO_PUBLIC_API_URL is not configured. Add it to client/.env and restart Expo.');
   }
 
   const controller = new AbortController();

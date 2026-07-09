@@ -7,9 +7,6 @@ const { createToken } = require('../utils/jwt');
 
 const register = asyncHandler(async (req, res) => {
   const { firstName, lastName, id, email, phone, password } = req.validatedBody;
-  if (id === (process.env.ADMIN_ID || '123')) {
-    throw httpError(403, 'This ID is reserved for the administrator');
-  }
 
   const normalizedEmail = email.toLowerCase();
   const existing = await User.findOne({ $or: [{ id }, { email: normalizedEmail }] });

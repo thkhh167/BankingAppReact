@@ -1,13 +1,15 @@
 import { useRouter } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppButton from '../../components/AppButton';
 import BalanceCard from '../../components/BalanceCard';
 import ErrorMessage from '../../components/ErrorMessage';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { getErrorMessage } from '../../utils/errorMessage';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -23,7 +25,7 @@ export default function HomeScreen() {
     try {
       await refreshUser();
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError);
     } finally {
       setIsRefreshing(false);
     }
@@ -67,7 +69,7 @@ export default function HomeScreen() {
           </View>
           <AppButton variant="secondary" onPress={logout}>{t('home.logout')}</AppButton>
         </View>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={getErrorMessage(error, t)} />
         <BalanceCard balance={user.balance} />
         <View style={styles.actions}>
           <AppButton onPress={() => router.push('/transfers')}>{t('home.transfers')}</AppButton>
