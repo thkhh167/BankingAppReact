@@ -110,7 +110,7 @@ The server can be syntax-checked with `node --check`. All banking workflows must
 
 ## Troubleshooting
 
-- `Internal server error` after registration/login: confirm `JWT_SECRET` exists and restart the server.
+- Server refuses to start: confirm `MONGO_URI` and `JWT_SECRET` exist in `server/.env`.
 - Network error in Expo Go: verify the LAN IP, port, firewall, and `EXPO_PUBLIC_API_URL`.
 - Transfer transaction error: use Atlas or a replica-set MongoDB deployment.
 - Stale frontend bundle: restart with `npx.cmd expo start --clear`.
